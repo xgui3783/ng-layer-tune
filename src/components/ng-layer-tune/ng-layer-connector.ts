@@ -44,9 +44,8 @@ export async function getLayerType(spec: TGetLayer): Promise<string> {
     viewerVariableName
   } = spec
   
-  const viewer = (viewerObj || (window as any)[ viewerVariableName || 'viewer'])
-  
   const layerObj = await retry(async () => {
+    const viewer = (viewerObj || (window as any)[ viewerVariableName || 'viewer'])
     const layerObj = viewer.layerManager.getLayerByName(layerName)
     if (!layerObj) {
       throw new Error(`layer with name ${layerName} not yet defined.`)
