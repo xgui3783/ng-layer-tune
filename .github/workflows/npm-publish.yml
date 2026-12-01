@@ -36,7 +36,21 @@ jobs:
       - run: npm install -g npm@latest   # trusted publishing requires npm >= 11.5.1
       - run: npm ci
       - run: npm run build
-      - run: npm publish --provenance --access public
+      - name: Determine npm dist-tag from version
+        id: tag
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [[ "$VERSION" == *-* ]]; then
+            # prerelease (e.g. 0.2.0-dev0, 1.0.0-alpha.1) -> tag by its keyword
+            PRE="${VERSION#*-}"
+            TAG=$(printf '%s' "$PRE" | grep -oE '^[a-zA-Z]+' || true)
+            [ -z "$TAG" ] && TAG=next
+          else
+            TAG=latest
+          fi
+          echo "Publishing $VERSION with dist-tag: $TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - run: npm publish --provenance --access public --tag "${{ steps.tag.outputs.tag }}"
 
   # publish-gpr:
   #   needs: build
