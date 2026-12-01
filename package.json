@@ -14,6 +14,22 @@
     "dist/",
     "loader/"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xgui3783/ng-layer-tune.git"
+  },
+  "homepage": "https://github.com/xgui3783/ng-layer-tune#readme",
+  "bugs": {
+    "url": "https://github.com/xgui3783/ng-layer-tune/issues"
+  },
+  "keywords": [
+    "neuroglancer",
+    "nehuba",
+    "stencil",
+    "web-component",
+    "shader",
+    "visualization"
+  ],
   "scripts": {
     "build": "stencil build --docs",
     "start": "stencil build --dev --watch --serve",
