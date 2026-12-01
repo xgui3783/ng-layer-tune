@@ -25,6 +25,7 @@ type PartialNgSegLayer = {
         restoreState(opacity: number): void
       }
       segmentSelectionState: {
+        hasSelectedSegment?: boolean
         selectedSegment: {
           low: number
           high: number
@@ -319,7 +320,7 @@ export class IFrameNgLayerConnector implements NgLayerInterface {
 }
 
 export class SegmentationNglayerConnector{
-  onValueUpdate(_cb: (label: number) => void){
+  onValueUpdate(_cb: (label: number|null) => void){
     throw new Error(`Not implemented`)
   }
   // onValueUpdate: ((cb: (label: number) => void) => void)
@@ -330,7 +331,7 @@ export class IntraFrameSegLayerConnector extends SegmentationNglayerConnector im
   ngLayer: PartialNgSegLayer = null
 
   ondestroycb: (() => void)[] = []
-  onValueUpdateCb: ((label: number) => void)[] = []
+  onValueUpdateCb: ((label: number|null) => void)[] = []
 
   async init(): Promise<void> {
     const { layerObj } = await getLayer({ layerName: this.ngLayerName, viewerVariableName: this.viewerVariableName })
@@ -339,13 +340,16 @@ export class IntraFrameSegLayerConnector extends SegmentationNglayerConnector im
     }
     this.ngLayer = layerObj as PartialNgSegLayer
     this.connected = true
-    const ondestroycb = this.ngLayer.layer.displayState.segmentSelectionState.changed.add(
-      () => {
-        for (const cb of this.onValueUpdateCb){
-          cb(this.ngLayer.layer.displayState.segmentSelectionState.selectedSegment.low)
-        }
+
+    const ondestroycb = this.ngLayer.layer.displayState.segmentSelectionState.changed.add(() => {
+      const hovered = this.ngLayer.layer.displayState.segmentSelectionState.hasSelectedSegment
+      const hoveredValue = hovered
+      ? Number(this.ngLayer.layer.displayState.segmentSelectionState.selectedSegment)
+      : null
+      for (const cb of this.onValueUpdateCb) {
+        cb(hoveredValue)
       }
-    )
+    })
     this.ondestroycb.push(ondestroycb)
   }
   
