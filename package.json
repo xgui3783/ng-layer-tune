@@ -1,6 +1,6 @@
 {
   "name": "ng-layer-tune",
-  "version": "0.2.0-dev0",
+  "version": "0.2.0-dev1",
   "description": "Custom component for controlling neuroglancer (nehuba) shader",
   "main": "dist/index.cjs.js",
   "module": "dist/custom-elements/index.js",

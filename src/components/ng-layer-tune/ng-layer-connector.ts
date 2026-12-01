@@ -52,7 +52,7 @@ export async function getLayerType(spec: TGetLayer): Promise<string> {
     }
     return layerObj
   }, { retries: 100, timeout: 160 })
-  return layerObj.initialSpecification?.type || 'image'
+  return layerObj.initialSpecification?.type || layerObj.layer?.type || 'image'
 }
 
 async function getLayer(spec: TGetLayer) {
